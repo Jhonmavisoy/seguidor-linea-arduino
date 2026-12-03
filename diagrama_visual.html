@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipo Visual Real - Conexiones del Seguidor de Línea</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: #0b0f19; color: #f1f5f9; padding: 20px; line-height: 1.5; }
+  .wrapper { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  
+  header { text-align: center; padding: 10px 0; }
+  h1 { font-size: 28px; color: #38bdf8; font-weight: 800; letter-spacing: -0.5px; }
+  p.sub { color: #94a3b8; font-size: 15px; margin-top: 6px; }
+
+  .grid-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }
+  @media (max-width: 860px) { .grid-layout { grid-template-columns: 1fr; } }
+
+  .card { background: #151d30; border-radius: 14px; border: 1px solid #23314e; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid #23314e; padding-bottom: 12px; }
+  .card-title { font-size: 18px; font-weight: 700; color: #facc15; display: flex; align-items: center; gap: 8px; }
+
+  /* Foto del Prototipo */
+  .img-container { text-align: center; border-radius: 10px; overflow: hidden; background: #000; border: 2px solid #334155; }
+  .img-container img { width: 100%; height: auto; display: block; object-fit: contain; }
+
+  /* Checklist Interactivo */
+  .step-group { margin-bottom: 18px; }
+  .step-group-title { font-size: 15px; font-weight: 700; color: #38bdf8; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  
+  .wire-item { background: #1c2742; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; transition: all 0.2s; border-left: 4px solid transparent; }
+  .wire-item:hover { background: #243254; transform: translateX(2px); }
+  .wire-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: #10b981; }
+  .wire-item label { cursor: pointer; font-size: 14px; flex: 1; }
+  .wire-item.done { opacity: 0.55; text-decoration: line-through; }
+
+  /* Badges de Colores */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin: 0 4px; }
+  .badge-red { background: #ef4444; color: #fff; }
+  .badge-black { background: #020617; color: #e2e8f0; border: 1px solid #475569; }
+  .badge-yellow { background: #eab308; color: #000; }
+  .badge-white { background: #f8fafc; color: #000; }
+  .badge-blue { background: #2563eb; color: #fff; }
+  .badge-purple { background: #9333ea; color: #fff; }
+  .badge-orange { background: #ea580c; color: #fff; }
+
+  .notice { background: rgba(234, 179, 8, 0.1); border-left: 4px solid #eab308; padding: 12px 16px; border-radius: 6px; font-size: 13px; color: #fde047; margin-top: 14px; }
+  .alert-box { background: rgba(239, 68, 68, 0.15); border-left: 4px solid #ef4444; padding: 12px 16px; border-radius: 6px; font-size: 13px; color: #fca5a5; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <h1>Prototipo Visual Real - Ruteo Cable a Cable</h1>
+    <p class="sub">Guía física de montaje detallada para el robot seguidor de línea de 3 sensores con Arduino UNO y L298N</p>
+  </header>
+
+  <div class="grid-layout">
+    <!-- COLUMNA IZQUIERDA: IMAGEN REAL DEL PROTOTIPO -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📸 Fotografía del Prototipo Real Conectado</div>
+        <span style="font-size: 12px; color: #94a3b8;">Vista Superior</span>
+      </div>
+      <div class="img-container">
+        <img src="prototipo_real_cableado.jpg" alt="Prototipo Real Cableado Seguidor de Línea" />
+      </div>
+      <div class="notice">
+        <strong>🔍 Fíjate en los detalles de la foto:</strong>
+        <ul style="margin-left: 18px; margin-top: 6px;">
+          <li>Los 3 sensores están al frente (abajo en la foto) con sus pines hacia adentro.</li>
+          <li>Cada sensor usa 3 cables (Rojo, Negro y Cable de señal). El pin <code>A0</code> queda vacío.</li>
+          <li>La bornera azul del L298N tiene los 2 cables de la batería y el cable negro de tierra común.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: CHECKLIST INTERACTIVO DE CONEXIÓN -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✅ Checklist de Conexiones Paso a Paso</div>
+        <span style="font-size: 12px; color: #10b981; font-weight: 600;" id="progreso">0 / 14 Conectados</span>
+      </div>
+
+      <!-- GRUPO 1: ALIMENTACIÓN ARDUINO A PROTOBOARD -->
+      <div class="step-group">
+        <div class="step-group-title">⚡ Paso 1: Alimentación Arduino ➔ Mini Protoboard</div>
+        <div class="wire-item" style="border-left-color: #ef4444;">
+          <input type="checkbox" id="w1" onchange="toggle(this)">
+          <label for="w1">Pin <span class="badge badge-red">5V</span> Arduino ➔ Carril <span class="badge badge-red">(+) Rojo</span> de Protoboard</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #64748b;">
+          <input type="checkbox" id="w2" onchange="toggle(this)">
+          <label for="w2">Pin <span class="badge badge-black">GND</span> Arduino ➔ Carril <span class="badge badge-blue">(-) Azul</span> de Protoboard</label>
+        </div>
+      </div>
+
+      <!-- GRUPO 2: SENSOR IZQUIERDO -->
+      <div class="step-group">
+        <div class="step-group-title">👁️ Paso 2: Sensor Izquierdo (MH-Sensor-Series)</div>
+        <div class="wire-item" style="border-left-color: #ef4444;">
+          <input type="checkbox" id="w3" onchange="toggle(this)">
+          <label for="w3">Pin <strong>VCC</strong> ➔ Cable <span class="badge badge-red">Rojo</span> ➔ Carril <span class="badge badge-red">(+) Protoboard</span></label>
+        </div>
+        <div class="wire-item" style="border-left-color: #64748b;">
+          <input type="checkbox" id="w4" onchange="toggle(this)">
+          <label for="w4">Pin <strong>GND</strong> ➔ Cable <span class="badge badge-black">Negro</span> ➔ Carril <span class="badge badge-blue">(-) Protoboard</span></label>
+        </div>
+        <div class="wire-item" style="border-left-color: #eab308;">
+          <input type="checkbox" id="w5" onchange="toggle(this)">
+          <label for="w5">Pin <strong>D0</strong> ➔ Cable <span class="badge badge-yellow">Amarillo</span> ➔ Arduino <strong>Pin D2</strong></label>
+        </div>
+      </div>
+
+      <!-- GRUPO 3: SENSOR CENTRAL -->
+      <div class="step-group">
+        <div class="step-group-title">👁️ Paso 3: Sensor Central (MH-Sensor-Series)</div>
+        <div class="wire-item" style="border-left-color: #ef4444;">
+          <input type="checkbox" id="w6" onchange="toggle(this)">
+          <label for="w6">Pin <strong>VCC</strong> ➔ Cable <span class="badge badge-red">Rojo</span> ➔ Carril <span class="badge badge-red">(+) Protoboard</span></label>
+        </div>
+        <div class="wire-item" style="border-left-color: #64748b;">
+          <input type="checkbox" id="w7" onchange="toggle(this)">
+          <label for="w7">Pin <strong>GND</strong> ➔ Cable <span class="badge badge-black">Negro / Azul Osc.</span> ➔ Carril <span class="badge badge-blue">(-) Protoboard</span></label>
+        </div>
+        <div class="wire-item" style="border-left-color: #f8fafc;">
+          <input type="checkbox" id="w8" onchange="toggle(this)">
+          <label for="w8">Pin <strong>D0</strong> ➔ Cable <span class="badge badge-white">Blanco</span> ➔ Arduino <strong>Pin D3</strong></label>
+        </div>
+      </div>
+
+      <!-- GRUPO 4: SENSOR DERECHO -->
+      <div class="step-group">
+        <div class="step-group-title">👁️ Paso 4: Sensor Derecho (MH-Sensor-Series)</div>
+        <div class="wire-item" style="border-left-color: #ef4444;">
+          <input type="checkbox" id="w9" onchange="toggle(this)">
+          <label for="w9">Pin <strong>VCC</strong> ➔ Cable <span class="badge badge-red">Rojo</span> ➔ Carril <span class="badge badge-red">(+) Protoboard</span></label>
+        </div>
+        <div class="wire-item" style="border-left-color: #9333ea;">
+          <input type="checkbox" id="w10" onchange="toggle(this)">
+          <label for="w10">Pin <strong>GND</strong> ➔ Cable <span class="badge badge-purple">Púrpura / Negro</span> ➔ Carril <span class="badge badge-blue">(-) Protoboard</span></label>
+        </div>
+        <div class="wire-item" style="border-left-color: #2563eb;">
+          <input type="checkbox" id="w11" onchange="toggle(this)">
+          <label for="w11">Pin <strong>D0</strong> ➔ Cable <span class="badge badge-blue">Azul</span> ➔ Arduino <strong>Pin D4</strong></label>
+        </div>
+      </div>
+
+      <!-- GRUPO 5: DRIVER L298N Y BATERÍA 9V -->
+      <div class="step-group">
+        <div class="step-group-title">🔋 Paso 5: Batería de 9V y Driver L298N</div>
+        <div class="wire-item" style="border-left-color: #ef4444;">
+          <input type="checkbox" id="w12" onchange="toggle(this)">
+          <label for="w12">Broche 9V Cable <span class="badge badge-red">Rojo (+)</span> ➔ Bornera <strong>+12V</strong> L298N</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #64748b;">
+          <input type="checkbox" id="w13" onchange="toggle(this)">
+          <label for="w13">Broche 9V Cable <span class="badge badge-black">Negro (-)</span> ➔ Bornera <strong>GND</strong> L298N</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #10b981;">
+          <input type="checkbox" id="w14" onchange="toggle(this)">
+          <label for="w14"><strong>TIERRA COMÚN:</strong> Cable <span class="badge badge-black">Negro</span> desde Bornera <strong>GND</strong> L298N ➔ Carril <span class="badge badge-blue">(-) Protoboard</span></label>
+        </div>
+      </div>
+
+      <!-- GRUPO 6: SEÑALES LÓGICAS Y PWM AL ARDUINO -->
+      <div class="step-group">
+        <div class="step-group-title">🎮 Paso 6: Pines de Control de Motores al Arduino</div>
+        <div class="wire-item" style="border-left-color: #eab308;">
+          <input type="checkbox" id="w15" onchange="toggle(this)">
+          <label for="w15">L298N <strong>ENA</strong> ➔ Arduino <strong>Pin D5</strong> (PWM Velocidad Izq)</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #eab308;">
+          <input type="checkbox" id="w16" onchange="toggle(this)">
+          <label for="w16">L298N <strong>ENB</strong> ➔ Arduino <strong>Pin D6</strong> (PWM Velocidad Der)</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #2563eb;">
+          <input type="checkbox" id="w17" onchange="toggle(this)">
+          <label for="w17">L298N <strong>IN1</strong> ➔ Arduino <strong>Pin D8</strong> (Sentido Motor Izq)</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #2563eb;">
+          <input type="checkbox" id="w18" onchange="toggle(this)">
+          <label for="w18">L298N <strong>IN2</strong> ➔ Arduino <strong>Pin D9</strong> (Sentido Motor Izq)</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #38bdf8;">
+          <input type="checkbox" id="w19" onchange="toggle(this)">
+          <label for="w19">L298N <strong>IN3</strong> ➔ Arduino <strong>Pin D10</strong> (Sentido Motor Der)</label>
+        </div>
+        <div class="wire-item" style="border-left-color: #38bdf8;">
+          <input type="checkbox" id="w20" onchange="toggle(this)">
+          <label for="w20">L298N <strong>IN4</strong> ➔ Arduino <strong>Pin D11</strong> (Sentido Motor Der)</label>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <strong>⚠️ Regla de Oro:</strong> Los terminales <code>A0</code> de los 3 sensores NO llevan ningún cable.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggle(cb) {
+    var parent = cb.parentElement;
+    if (cb.checked) {
+      parent.classList.add('done');
+    } else {
+      parent.classList.remove('done');
+    }
+    actualizarProgreso();
+  }
+
+  function actualizarProgreso() {
+    var total = document.querySelectorAll('.wire-item input[type="checkbox"]').length;
+    var hechos = document.querySelectorAll('.wire-item input[type="checkbox"]:checked').length;
+    document.getElementById('progreso').innerText = hechos + ' / ' + total + ' Conectados';
+    if (hechos === total) {
+      document.getElementById('progreso').innerText = '🎉 ¡Todos los cables listos!';
+      document.getElementById('progreso').style.color = '#38bdf8';
+    }
+  }
+</script>
+
+</body>
+</html>

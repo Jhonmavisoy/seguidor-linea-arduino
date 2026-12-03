@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+env/
+venv/
+.venv/
+
+# Secretos
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
